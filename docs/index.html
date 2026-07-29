@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#1f9488" />
+<meta name="description" content="App para controlar las 4 fases de la dieta Dukan: control de peso y alimentos permitidos y prohibidos por etapa." />
+<title>Mi Dieta Dukan</title>
+<style>
+  :root {
+    --bg: #f0f3f0;
+    --card: #ffffff;
+    --card-2: #f6f8f5;
+    --ink: #17211c;
+    --muted: #5c6b63;
+    --line: #e3e9e3;
+    --line-soft: #eef2ee;
+    --ok: #1f9488;
+    --ok-bg: #e7f4f1;
+    --ok-line: #bfe3dc;
+    --no: #d64550;
+    --no-bg: #fbecee;
+    --no-line: #f2cdd2;
+    --accent: #1f9488;
+    --shadow: 0 6px 24px rgba(20, 40, 30, 0.08);
+    --radius: 18px;
+    --f1: #d64550; /* Ataque */
+    --f2: #1f9488; /* Crucero */
+    --f3: #d9930a; /* Consolidación */
+    --f4: #3d6f9e; /* Estabilización */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151280;
+      --bg: #101512;
+      --card: #18201c;
+      --card-2: #141a17;
+      --ink: #e8efe9;
+      --muted: #9bab a1;
+      --muted: #93a49a;
+      --line: #26302a;
+      --line-soft: #1f2823;
+      --ok: #4cc2b4;
+      --ok-bg: #14332e;
+      --ok-line: #235349;
+      --no: #f0737d;
+      --no-bg: #34191c;
+      --no-line: #56272c;
+      --accent: #4cc2b4;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f0f3f0; --card: #ffffff; --card-2: #f6f8f5; --ink: #17211c;
+    --muted: #5c6b63; --line: #e3e9e3; --line-soft: #eef2ee;
+    --ok: #1f9488; --ok-bg: #e7f4f1; --ok-line: #bfe3dc;
+    --no: #d64550; --no-bg: #fbecee; --no-line: #f2cdd2;
+    --accent: #1f9488; --shadow: 0 6px 24px rgba(20, 40, 30, 0.08);
+  }
+  :root[data-theme="dark"] {
+    --bg: #101512; --card: #18201c; --card-2: #141a17; --ink: #e8efe9;
+    --muted: #93a49a; --line: #26302a; --line-soft: #1f2823;
+    --ok: #4cc2b4; --ok-bg: #14332e; --ok-line: #235349;
+    --no: #f0737d; --no-bg: #34191c; --no-line: #56272c;
+    --accent: #4cc2b4; --shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px 64px; }
+
+  /* Header */
+  header { text-align: center; padding: 32px 16px 8px; }
+  header .kicker {
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600;
+  }
+  header h1 {
+    margin: 6px 0 4px; font-size: clamp(28px, 7vw, 38px); line-height: 1.1;
+    letter-spacing: -0.02em; text-wrap: balance;
+  }
+  header p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* Fase selector */
+  .fases {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 10px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch;
+    margin-top: 12px;
+  }
+  .fases::-webkit-scrollbar { height: 0; }
+  .fchip {
+    flex: 1 0 auto; min-width: 78px; scroll-snap-align: center;
+    cursor: pointer; border: 1.5px solid var(--line); background: var(--card);
+    border-radius: 14px; padding: 10px 8px; text-align: center;
+    font: inherit; color: var(--ink); transition: transform .14s, box-shadow .14s, border-color .14s;
+  }
+  .fchip:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .fchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fchip .n { display: block; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .fchip .i { display: block; font-size: 22px; line-height: 1.3; }
+  .fchip .t { display: block; font-weight: 700; font-size: 13.5px; }
+  .fchip.on { color: #fff; border-color: transparent; }
+  .fchip.on .n { color: rgba(255,255,255,.85); }
+
+  /* Card base */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px; margin-top: 16px;
+  }
+
+  /* Fase detalle */
+  #detalle { border-top: 5px solid var(--accent); }
+  #detalle h2 { margin: 2px 0 2px; font-size: 24px; letter-spacing: -0.01em; }
+  #detalle .lema { margin: 0 0 12px; font-weight: 600; font-size: 14px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill {
+    background: var(--card-2); border: 1px solid var(--line-soft);
+    border-radius: 999px; padding: 5px 12px; font-size: 12.5px; color: var(--muted);
+  }
+  .objetivo { margin: 0 0 16px; color: var(--ink); }
+  .subh {
+    font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin: 0 0 8px;
+  }
+  .reglas { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .reglas li { position: relative; padding-left: 22px; font-size: 14.5px; }
+  .reglas li::before {
+    content: ""; position: absolute; left: 4px; top: 9px; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+  }
+  .listas { display: grid; gap: 12px; }
+  @media (min-width: 560px) { .listas { grid-template-columns: 1fr 1fr; } }
+  .box { border-radius: 14px; padding: 14px 16px; border: 1px solid; }
+  .box.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .box.no { background: var(--no-bg); border-color: var(--no-line); }
+  .box h3 { margin: 0 0 9px; font-size: 14px; display: flex; align-items: center; gap: 7px; }
+  .box.ok h3 { color: var(--ok); }
+  .box.no h3 { color: var(--no); }
+  .box ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .box li { font-size: 13.5px; padding-left: 18px; position: relative; }
+  .box.ok li::before { content: "✓"; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+  .box.no li::before { content: "✕"; position: absolute; left: 0; color: var(--no); font-weight: 700; }
+
+  /* Peso */
+  .peso h2 { margin: 0 0 4px; font-size: 20px; }
+  .peso .hint { margin: 0 0 16px; color: var(--muted); font-size: 13.5px; }
+  .fields { display: grid; gap: 12px; }
+  .grid3 { grid-template-columns: 1fr 1fr 1fr; }
+  .grid-reg { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 460px) { .grid3, .grid-reg { grid-template-columns: 1fr 1fr; } }
+  label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; }
+  label .opt { font-weight: 400; opacity: .75; }
+  input {
+    font: inherit; font-size: 16px; padding: 11px 12px; color: var(--ink);
+    background: var(--card-2); border: 1.5px solid var(--line); border-radius: 12px;
+    -webkit-appearance: none; appearance: none;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  .btn {
+    margin-top: 14px; width: 100%; font: inherit; font-weight: 700; font-size: 15px;
+    color: #fff; background: var(--accent); border: none; border-radius: 12px;
+    padding: 13px; cursor: pointer; transition: filter .14s;
+  }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: translateY(1px); }
+
+  .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0; }
+  @media (min-width: 520px) { .summary { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--card-2); border: 1px solid var(--line-soft); border-radius: 14px; padding: 13px 12px; text-align: center; }
+  .stat .v { display: block; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .v.pos { color: var(--ok); }
+  .stat .v.neg { color: var(--no); }
+  .stat .k { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .chart-wrap { overflow-x: auto; margin: 6px 0 8px; }
+  canvas { display: block; max-width: 100%; height: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line-soft); font-variant-numeric: tabular-nums; }
+  th { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  td.d-pos { color: var(--no); }
+  td.d-neg { color: var(--ok); }
+  .del { background: none; border: none; cursor: pointer; font-size: 15px; padding: 4px; opacity: .7; }
+  .del:hover { opacity: 1; }
+  .empty { text-align: center; color: var(--muted); font-style: italic; padding: 18px; }
+
+  footer { max-width: 680px; margin: 26px auto 0; padding: 0 20px; text-align: center; color: var(--muted); font-size: 12.5px; }
+  footer .warn { background: var(--card-2); border: 1px solid var(--line-soft); border-radius: 12px; padding: 12px 14px; }
+  .textbtn { background: none; border: none; color: var(--no); cursor: pointer; text-decoration: underline; font: inherit; font-size: 12.5px; margin-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Método Dukan · 4 fases</div>
+    <h1>Mi Dieta Dukan</h1>
+    <p>Controla tu peso y qué comer en cada etapa</p>
+  </header>
+
+  <nav class="fases" id="fases" aria-label="Fases de la dieta"></nav>
+
+  <section class="card" id="detalle" aria-live="polite"></section>
+
+  <section class="card peso">
+    <h2>⚖️ Control de peso</h2>
+    <p class="hint">Tus datos se guardan solo en este dispositivo.</p>
+
+    <div class="fields grid3">
+      <label>Peso inicial <span class="opt">kg</span>
+        <input type="number" id="pesoInicial" inputmode="decimal" step="0.1" min="0" placeholder="85" /></label>
+      <label>Peso objetivo <span class="opt">kg</span>
+        <input type="number" id="pesoObjetivo" inputmode="decimal" step="0.1" min="0" placeholder="72" /></label>
+      <label>Altura <span class="opt">cm · IMC</span>
+        <input type="number" id="altura" inputmode="numeric" step="1" min="0" placeholder="175" /></label>
+    </div>
+
+    <div class="fields grid-reg" style="margin-top:12px">
+      <label>Fecha
+        <input type="date" id="fecha" /></label>
+      <label>Peso de hoy <span class="opt">kg</span>
+        <input type="number" id="pesoHoy" inputmode="decimal" step="0.1" min="0" placeholder="83.4" /></label>
+    </div>
+    <button class="btn" id="btnReg">Registrar peso</button>
+
+    <div class="summary" id="summary"></div>
+
+    <div class="chart-wrap">
+      <canvas id="chart" width="640" height="260" role="img" aria-label="Evolución del peso"></canvas>
+    </div>
+
+    <table id="tabla">
+      <thead><tr><th>Fecha</th><th>Peso</th><th>Δ</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="empty" id="empty">Aún no hay registros. Añade tu primera pesada arriba.</p>
+  </section>
+
+  <footer>
+    <p class="warn">⚠️ Información divulgativa sobre el método Dukan. No sustituye el consejo de un médico o nutricionista. Consulta siempre con un profesional antes de iniciar una dieta.</p>
+    <button class="textbtn" id="btnReset">Borrar todos mis datos</button>
+  </footer>
+</div>
+
+<script>
+const FASES = [
+  { id:'ataque', numero:1, nombre:'Ataque', lema:'Proteínas puras (PP)', color:'var(--f1)', hex:'#d64550', icono:'⚡',
+    duracion:'1 a 7 días', objetivo:'Arranque rápido de la pérdida de peso comiendo únicamente proteínas puras. Provoca una pérdida visible en pocos días que motiva a seguir.',
+    reglas:['68 alimentos ricos en proteínas, a voluntad','1,5 cucharadas de salvado de avena al día','Beber 1,5 L de agua mínimo','20 minutos de caminata diaria','Cocinar sin grasas (plancha, horno, vapor)'],
+    permitidos:['Carnes magras: ternera, buey, caballo, conejo','Aves sin piel: pollo, pavo, codorniz','Jamón de pavo/pollo y cocido desgrasado','Pescado, incluido azul (atún, salmón, sardina)','Marisco: gambas, mejillones, pulpo, calamar','Huevos (3-4 yemas/semana)','Lácteos desnatados 0%','Salvado de avena (obligatorio)'],
+    prohibidos:['Verduras y hortalizas','Frutas de cualquier clase','Pan, pasta, arroz, patata, féculas','Legumbres','Azúcar y dulces','Aceites y grasas de cocción','Carnes grasas (cerdo, cordero)','Alcohol'] },
+  { id:'crucero', numero:2, nombre:'Crucero', lema:'Proteínas + Verduras (PP / PV)', color:'var(--f2)', hex:'#1f9488', icono:'🥗',
+    duracion:'~3 días por kilo', objetivo:'Alcanzar el peso objetivo alternando días de solo proteínas con días de proteínas más verduras.',
+    reglas:['Alternar días PP (solo proteínas) y PV (proteínas + verduras)','Ritmos: 1/1, 2/2 o 5/5','2 cucharadas de salvado de avena al día','Beber 1,5 L de agua mínimo','30 minutos de caminata diaria'],
+    permitidos:['Todo lo proteico de la fase Ataque','Hoja verde: lechuga, espinaca, acelga, endibia','Tomate, pepino, pimiento, rábano','Judías verdes, espárragos, apio, hinojo','Berenjena, calabacín, col, coliflor, brócoli','Champiñones y setas','Zanahoria y remolacha (con moderación)','Cebolla y ajo (condimento)'],
+    prohibidos:['Verduras feculentas: patata, boniato, maíz, guisantes','Legumbres','Aguacate','Frutas (aún no)','Pan, pasta, arroz, cereales','Azúcar, dulces y grasas','Alcohol'] },
+  { id:'consolidacion', numero:3, nombre:'Consolid.', lema:'Reintroducción progresiva', color:'var(--f3)', hex:'#d9930a', icono:'🍎',
+    duracion:'10 días por kilo perdido', objetivo:'Evitar el efecto rebote reintroduciendo poco a poco alimentos y estabilizando el organismo en el nuevo peso.',
+    reglas:['1 fruta al día (no plátano, uva, cereza ni higo)','2 rebanadas de pan integral al día','40 g de queso curado al día','1-2 raciones de féculas por semana','1 día de proteínas puras fijo (jueves)','2 comidas de celebración/semana (no seguidas)','2,5 cucharadas de salvado de avena al día'],
+    permitidos:['Todo lo de Ataque y Crucero','1 fruta diaria (manzana, pera, kiwi, cítricos, fresas)','2 rebanadas de pan integral','40 g de queso curado','Féculas 1-2 veces/semana','Cordero, jamón y cerdo magro (moderado)','2 "comidas de gala" semanales'],
+    prohibidos:['Plátano, uva, cereza e higo','Repetir postres/féculas fuera de lo pautado','Saltarse el día de proteína semanal','Encadenar las dos comidas de celebración','Exceso de azúcar y bollería'] },
+  { id:'estabilizacion', numero:4, nombre:'Estabiliz.', lema:'Reglas para toda la vida', color:'var(--f4)', hex:'#3d6f9e', icono:'♾️',
+    duracion:'Permanente', objetivo:'Mantener el peso alcanzado para siempre mediante tres reglas simples y sostenibles.',
+    reglas:['Jueves de proteínas puras (1 día fijo/semana)','3 cucharadas de salvado de avena al día','Renunciar al ascensor + 20 min de caminata','Alimentación libre y equilibrada el resto'],
+    permitidos:['Alimentación variada y equilibrada sin prohibiciones estrictas','Toda la lista de las fases anteriores','Caprichos ocasionales con sentido común'],
+    prohibidos:['Saltarse el día semanal de proteínas puras','Abandonar el salvado de avena diario','Volver a hábitos sedentarios'] }
+];
+
+const KEY = 'dukanApp.v1';
+let estado = load();
+let fase = estado.fase || 'ataque';
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(estado)); } catch {} }
+const $ = s => document.querySelector(s);
+const fmt = n => (Math.round(n*10)/10).toFixed(1);
+function hoyISO(){ const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function fFecha(iso){ const [y,m,d]=iso.split('-'); return `${d}/${m}/${y}`; }
+
+function accentFor(f){ return getComputedStyle(document.documentElement).getPropertyValue(f.hex ? '' : '') || f.hex; }
+
+function renderNav(){
+  const nav = $('#fases'); nav.innerHTML='';
+  FASES.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='fchip'+(f.id===fase?' on':'');
+    if(f.id===fase) b.style.background=f.hex;
+    b.innerHTML=`<span class="n">Fase ${f.numero}</span><span class="i">${f.icono}</span><span class="t">${f.nombre}</span>`;
+    b.addEventListener('click',()=>{ fase=f.id; estado.fase=f.id; save(); renderNav(); renderDetalle(); });
+    nav.appendChild(b);
+  });
+}
+
+function renderDetalle(){
+  const f=FASES.find(x=>x.id===fase);
+  document.documentElement.style.setProperty('--accent', f.hex);
+  const d=$('#detalle');
+  d.style.borderTopColor=f.hex;
+  d.innerHTML=`
+    <h2>${f.icono} Fase ${f.numero}: ${f.nombre==='Consolid.'?'Consolidación':f.nombre==='Estabiliz.'?'Estabilización':f.nombre}</h2>
+    <p class="lema" style="color:${f.hex}">${f.lema}</p>
+    <div class="meta"><span class="pill">⏳ ${f.duracion}</span></div>
+    <p class="objetivo">${f.objetivo}</p>
+    <p class="subh">Reglas de la fase</p>
+    <ul class="reglas">${f.reglas.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <div class="listas">
+      <div class="box ok"><h3>Permitidos</h3><ul>${f.permitidos.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+      <div class="box no"><h3>Prohibidos</h3><ul>${f.prohibidos.map(p=>`<li>${p}</li>`).join('')}</ul></div>
+    </div>`;
+  // re-apply accent to peso button + inputs via variable (already set globally)
+}
+
+function initInputs(){
+  $('#pesoInicial').value = estado.pesoInicial ?? '';
+  $('#pesoObjetivo').value = estado.pesoObjetivo ?? '';
+  $('#altura').value = estado.altura ?? '';
+  $('#fecha').value = hoyISO();
+  ['pesoInicial','pesoObjetivo','altura'].forEach(c=>{
+    $('#'+c).addEventListener('input',e=>{
+      const v=parseFloat(e.target.value); estado[c]=isNaN(v)?null:v; save(); renderSummary(); renderChart();
+    });
+  });
+}
+
+function registrar(){
+  const fecha=$('#fecha').value||hoyISO();
+  const peso=parseFloat($('#pesoHoy').value);
+  if(isNaN(peso)||peso<=0){ $('#pesoHoy').focus(); return; }
+  estado.registros=estado.registros||[];
+  const i=estado.registros.findIndex(r=>r.fecha===fecha);
+  if(i>=0) estado.registros[i].peso=peso; else estado.registros.push({fecha,peso});
+  estado.registros.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(estado.pesoInicial==null){ estado.pesoInicial=peso; $('#pesoInicial').value=peso; }
+  save(); $('#pesoHoy').value=''; renderSummary(); renderChart(); renderTabla();
+}
+
+function borrar(fecha){
+  estado.registros=(estado.registros||[]).filter(r=>r.fecha!==fecha);
+  save(); renderSummary(); renderChart(); renderTabla();
+}
+
+function stat(k,v,cls=''){ return `<div class="stat"><span class="v ${cls}">${v}</span><span class="k">${k}</span></div>`; }
+
+function imc(peso){
+  const h=estado.altura; if(!peso||!h) return '—';
+  const m=h/100, val=peso/(m*m);
+  let c=val<18.5?'bajo':val<25?'normal':val<30?'sobrepeso':'obesidad';
+  return `${fmt(val)}·${c}`;
+}
+
+function renderSummary(){
+  const regs=estado.registros||[]; const ini=estado.pesoInicial, obj=estado.pesoObjetivo;
+  const act=regs.length?regs[regs.length-1].peso:ini;
+  const c=[];
+  c.push(stat('Actual', act!=null?fmt(act)+' kg':'—'));
+  if(ini!=null&&act!=null){ const d=act-ini; c.push(stat('Desde inicio',(d>0?'+':'')+fmt(d)+' kg', d<=0?'pos':'neg')); }
+  else c.push(stat('Desde inicio','—'));
+  if(obj!=null&&act!=null){
+    const falta=act-obj;
+    c.push(stat('Al objetivo', falta<=0?'¡Hecho! 🎉':fmt(falta)+' kg', falta<=0?'pos':''));
+    if(ini!=null&&ini!==obj){ let p=((ini-act)/(ini-obj))*100; p=Math.max(0,Math.min(100,p)); c.push(stat('Progreso',Math.round(p)+' %','pos')); }
+    else c.push(stat('IMC', imc(act)));
+  } else { c.push(stat('Al objetivo','—')); c.push(stat('IMC', imc(act))); }
+  $('#summary').innerHTML=c.join('');
+}
+
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+function renderChart(){
+  const cv=$('#chart'), ctx=cv.getContext('2d');
+  // hi-dpi
+  const cssW=cv.clientWidth||cv.width, ratio=window.devicePixelRatio||1;
+  cv.width=cssW*ratio; cv.height=260*ratio; ctx.setTransform(ratio,0,0,ratio,0,0);
+  const W=cssW, H=260;
+  ctx.clearRect(0,0,W,H);
+  const regs=estado.registros||[];
+  const ink=cssVar('--muted')||'#888', line=cssVar('--line-soft')||'#eee', acc=cssVar('--accent')||'#1f9488';
+  const pad={t:18,r:16,b:34,l:42};
+  if(regs.length<1){
+    ctx.fillStyle=ink; ctx.font='14px system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('Registra tu peso para ver la evolución', W/2, H/2); return;
+  }
+  const vals=regs.map(r=>r.peso);
+  if(estado.pesoObjetivo!=null) vals.push(estado.pesoObjetivo);
+  if(estado.pesoInicial!=null) vals.push(estado.pesoInicial);
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  if(mn===mx){ mn-=1; mx+=1; }
+  const mg=(mx-mn)*0.12; mn-=mg; mx+=mg;
+  const pw=W-pad.l-pad.r, ph=H-pad.t-pad.b;
+  const xAt=i=>pad.l+(regs.length===1?pw/2:(i/(regs.length-1))*pw);
+  const yAt=v=>pad.t+(1-(v-mn)/(mx-mn))*ph;
+  ctx.strokeStyle=line; ctx.fillStyle=ink; ctx.font='11px system-ui,sans-serif'; ctx.lineWidth=1;
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(let i=0;i<=4;i++){ const v=mn+((mx-mn)*i)/4, y=yAt(v);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke();
+    ctx.fillText(fmt(v), pad.l-6, y); }
+  if(estado.pesoObjetivo!=null){ const y=yAt(estado.pesoObjetivo);
+    ctx.strokeStyle=cssVar('--f3')||'#d9930a'; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(W-pad.r,y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=cssVar('--f3')||'#d9930a'; ctx.textAlign='left'; ctx.fillText('objetivo', pad.l+4, y-9); }
+  // area fill
+  const grad=ctx.createLinearGradient(0,pad.t,0,H-pad.b);
+  grad.addColorStop(0, hexA(acc,0.20)); grad.addColorStop(1, hexA(acc,0));
+  ctx.beginPath(); regs.forEach((r,i)=>{ const x=xAt(i),y=yAt(r.peso); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo(xAt(regs.length-1), H-pad.b); ctx.lineTo(xAt(0), H-pad.b); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+  // line
+  ctx.strokeStyle=acc; ctx.lineWidth=2.5; ctx.lineJoin='round';
+  ctx.beginPath(); regs.forEach((r,i)=>{ const x=xAt(i),y=yAt(r.peso); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }); ctx.stroke();
+  // points (emphasize last)
+  regs.forEach((r,i)=>{ ctx.beginPath(); ctx.arc(xAt(i),yAt(r.peso), i===regs.length-1?5:3.5,0,Math.PI*2);
+    ctx.fillStyle=acc; ctx.fill();
+    if(i===regs.length-1){ ctx.lineWidth=3; ctx.strokeStyle=cssVar('--card'); ctx.stroke(); } });
+  // x labels
+  ctx.fillStyle=ink; ctx.textAlign='center'; ctx.textBaseline='top';
+  const marks=regs.length<=6?regs.map((_,i)=>i):[0,Math.floor(regs.length/2),regs.length-1];
+  marks.forEach(i=>{ const p=regs[i].fecha.split('-'); ctx.fillText(`${p[2]}/${p[1]}`, xAt(i), H-pad.b+8); });
+}
+
+function hexA(v,a){
+  v=v.trim();
+  if(v.startsWith('#')){ let h=v.slice(1); if(h.length===3) h=h.split('').map(x=>x+x).join('');
+    const n=parseInt(h,16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+  return v; // fallback for non-hex
+}
+
+function renderTabla(){
+  const tb=$('#tabla tbody'), regs=estado.registros||[]; tb.innerHTML='';
+  $('#empty').style.display = regs.length? 'none':'block';
+  const rev=[...regs].reverse();
+  rev.forEach((r,i)=>{ const prev=rev[i+1]; let dcell='<td>—</td>';
+    if(prev){ const d=r.peso-prev.peso; dcell=`<td class="${d<=0?'d-neg':'d-pos'}">${d>0?'+':''}${fmt(d)}</td>`; }
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${fFecha(r.fecha)}</td><td>${fmt(r.peso)} kg</td>${dcell}<td><button class="del" title="Eliminar" data-f="${r.fecha}">🗑️</button></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>borrar(b.dataset.f)));
+}
+
+function reset(){
+  if(!confirm('¿Borrar todos tus datos (peso y ajustes)?')) return;
+  try{ localStorage.removeItem(KEY); }catch{}
+  estado={}; fase='ataque';
+  initInputs(); renderNav(); renderDetalle(); renderSummary(); renderChart(); renderTabla();
+}
+
+function init(){
+  renderNav(); renderDetalle(); initInputs(); renderSummary(); renderChart(); renderTabla();
+  $('#btnReg').addEventListener('click', registrar);
+  $('#btnReset').addEventListener('click', reset);
+  $('#pesoHoy').addEventListener('keydown', e=>{ if(e.key==='Enter') registrar(); });
+  window.addEventListener('resize', renderChart);
+  // react to theme toggle (data-theme changes) for chart colors
+  new MutationObserver(renderChart).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

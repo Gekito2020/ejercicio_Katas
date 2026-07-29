@@ -1,0 +1,170 @@
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --texto: #1d2733;
+  --texto-suave: #5a6b7b;
+  --borde: #e2e8ee;
+  --verde: #2a9d8f;
+  --rojo: #e63946;
+  --sombra: 0 4px 18px rgba(20, 40, 60, 0.08);
+  --radio: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+.app-header {
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+}
+.app-header h1 { margin: 0; font-size: 2rem; }
+.subtitle { color: var(--texto-suave); margin: .3rem 0 0; }
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 1rem 2rem;
+}
+
+/* ---------- Navegación de fases ---------- */
+.fases-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .6rem;
+  max-width: 900px;
+  margin: 1rem auto;
+  padding: 0 1rem;
+}
+.fase-btn {
+  cursor: pointer;
+  border: 2px solid var(--borde);
+  background: var(--card);
+  border-radius: var(--radio);
+  padding: .8rem .5rem;
+  text-align: center;
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+  font: inherit;
+  color: var(--texto);
+}
+.fase-btn:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
+.fase-btn .num { font-size: .72rem; color: var(--texto-suave); display: block; }
+.fase-btn .ico { font-size: 1.5rem; display: block; }
+.fase-btn .nom { font-weight: 700; display: block; font-size: .95rem; }
+.fase-btn.activa { color: #fff; border-color: transparent; }
+
+/* ---------- Detalle de fase ---------- */
+.fase-detalle {
+  background: var(--card);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-top: 6px solid var(--verde);
+}
+.fase-detalle h2 { margin: 0 0 .2rem; font-size: 1.5rem; }
+.fase-lema { font-weight: 600; color: var(--texto-suave); margin: 0 0 .8rem; }
+.fase-meta {
+  display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem;
+}
+.chip {
+  background: var(--bg); border-radius: 999px; padding: .3rem .8rem;
+  font-size: .82rem; color: var(--texto-suave);
+}
+.fase-objetivo { margin: 0 0 1.2rem; }
+
+.reglas { margin: 0 0 1.4rem; padding-left: 1.2rem; }
+.reglas li { margin-bottom: .35rem; }
+
+.listas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.lista-box {
+  border-radius: var(--radio); padding: 1rem; border: 1px solid var(--borde);
+}
+.lista-box.ok { background: #eefaf5; border-color: #bfe9dd; }
+.lista-box.no { background: #fdeef0; border-color: #f7cdd2; }
+.lista-box h3 { margin: 0 0 .6rem; font-size: 1rem; }
+.lista-box ul { margin: 0; padding-left: 1.2rem; }
+.lista-box li { margin-bottom: .3rem; font-size: .92rem; }
+.ok h3 { color: var(--verde); }
+.no h3 { color: var(--rojo); }
+
+/* ---------- Panel de peso ---------- */
+.peso-panel {
+  background: var(--card);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: 1.5rem;
+}
+.peso-panel h2 { margin-top: 0; }
+.peso-config, .peso-registro {
+  display: grid; gap: .8rem; margin-bottom: 1rem;
+}
+.peso-config { grid-template-columns: repeat(3, 1fr); }
+.peso-registro { grid-template-columns: 1fr 1fr auto; align-items: end; }
+label { display: flex; flex-direction: column; font-size: .85rem; color: var(--texto-suave); gap: .25rem; }
+.opcional { font-size: .7rem; opacity: .8; }
+input {
+  padding: .55rem .6rem; border: 1px solid var(--borde); border-radius: 10px;
+  font: inherit; color: var(--texto); background: #fff;
+}
+input:focus { outline: 2px solid var(--verde); border-color: transparent; }
+
+.btn-primario {
+  background: var(--verde); color: #fff; border: none; border-radius: 10px;
+  padding: .6rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer;
+  transition: filter .12s;
+}
+.btn-primario:hover { filter: brightness(1.05); }
+.btn-texto {
+  background: none; border: none; color: var(--rojo); cursor: pointer;
+  text-decoration: underline; font: inherit;
+}
+
+/* ---------- Tarjetas resumen ---------- */
+.resumen-cards {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin: 1rem 0;
+}
+.rcard {
+  background: var(--bg); border-radius: 12px; padding: .8rem; text-align: center;
+}
+.rcard .valor { font-size: 1.3rem; font-weight: 700; display: block; }
+.rcard .etq { font-size: .72rem; color: var(--texto-suave); }
+.rcard .valor.pos { color: var(--verde); }
+.rcard .valor.neg { color: var(--rojo); }
+
+/* ---------- Gráfica y tabla ---------- */
+.grafica-wrap { overflow-x: auto; margin: 1rem 0; }
+canvas { max-width: 100%; height: auto; }
+
+.tabla-wrap { overflow-x: auto; }
+.tabla-registros { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.tabla-registros th, .tabla-registros td {
+  padding: .5rem .6rem; text-align: left; border-bottom: 1px solid var(--borde);
+}
+.tabla-registros th { color: var(--texto-suave); font-weight: 600; }
+.delta-pos { color: var(--rojo); }
+.delta-neg { color: var(--verde); }
+.btn-borrar { background: none; border: none; cursor: pointer; color: var(--rojo); font-size: 1rem; }
+.sin-datos { color: var(--texto-suave); font-style: italic; text-align: center; padding: 1rem; }
+
+/* ---------- Footer ---------- */
+.app-footer {
+  max-width: 900px; margin: 2rem auto; padding: 0 1rem;
+  color: var(--texto-suave); font-size: .82rem; text-align: center;
+}
+.reset { margin-top: .5rem; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .fases-nav { grid-template-columns: repeat(2, 1fr); }
+  .listas { grid-template-columns: 1fr; }
+  .peso-config { grid-template-columns: 1fr; }
+  .peso-registro { grid-template-columns: 1fr; }
+  .resumen-cards { grid-template-columns: repeat(2, 1fr); }
+}

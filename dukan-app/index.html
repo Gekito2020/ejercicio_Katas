@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Dieta Dukan · Control de fases y peso</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>🥑 Mi Dieta Dukan</h1>
+    <p class="subtitle">Controla las 4 fases, tu peso y los alimentos de cada etapa</p>
+  </header>
+
+  <!-- Navegación de fases -->
+  <nav class="fases-nav" id="fasesNav" aria-label="Fases de la dieta"></nav>
+
+  <main>
+    <!-- Detalle de la fase seleccionada -->
+    <section class="fase-detalle" id="faseDetalle" aria-live="polite"></section>
+
+    <!-- Panel de control de peso -->
+    <section class="peso-panel">
+      <h2>⚖️ Control de peso</h2>
+
+      <div class="peso-config">
+        <label>
+          Peso inicial (kg)
+          <input type="number" id="pesoInicial" step="0.1" min="0" placeholder="Ej. 85" />
+        </label>
+        <label>
+          Peso objetivo (kg)
+          <input type="number" id="pesoObjetivo" step="0.1" min="0" placeholder="Ej. 72" />
+        </label>
+        <label>
+          Altura (cm) <span class="opcional">opcional · IMC</span>
+          <input type="number" id="altura" step="1" min="0" placeholder="Ej. 175" />
+        </label>
+      </div>
+
+      <div class="peso-registro">
+        <label>
+          Fecha
+          <input type="date" id="fechaRegistro" />
+        </label>
+        <label>
+          Peso de hoy (kg)
+          <input type="number" id="pesoHoy" step="0.1" min="0" placeholder="Ej. 83.4" />
+        </label>
+        <button id="btnRegistrar" class="btn-primario">Registrar peso</button>
+      </div>
+
+      <div class="resumen-cards" id="resumenCards"></div>
+
+      <div class="grafica-wrap">
+        <canvas id="graficaPeso" width="720" height="280" role="img"
+          aria-label="Gráfica de evolución del peso"></canvas>
+      </div>
+
+      <div class="tabla-wrap">
+        <table class="tabla-registros" id="tablaRegistros">
+          <thead>
+            <tr><th>Fecha</th><th>Peso (kg)</th><th>Δ</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p class="sin-datos" id="sinDatos">Aún no hay registros de peso.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>
+      ⚠️ Información divulgativa sobre el método Dukan. No sustituye el consejo
+      de un médico o nutricionista. Consulta siempre con un profesional antes
+      de iniciar una dieta.
+    </p>
+    <p class="reset"><button id="btnReset" class="btn-texto">Borrar todos mis datos</button></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
